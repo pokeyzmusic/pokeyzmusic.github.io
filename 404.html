@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POKEYZ</title>
+<meta name="robots" content="noindex">
+<script>
+// The game's folder was renamed (ASCENTWORLD → ascentworld): old links, with any page, search and anchor,
+// go to the same place under the new name. Every other unknown address goes to the home page.
+(function () {
+  var p = location.pathname, m = p.match(/^\/ascentworld(\/.*)?$/i);
+  if (m && p.slice(1, 12) !== 'ascentworld') { location.replace('/ascentworld' + (m[1] || '/') + location.search + location.hash); return; }
+  location.replace('/');
+})();
+</script>
+<style>body{margin:0;background:#0c0605;color:#f8eee9;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}a{color:#ff6a1f}</style>
+</head>
+<body><p><a href="/">pokeyz.fr</a></p></body>
+</html>
