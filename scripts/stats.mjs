@@ -11,7 +11,8 @@ import fs from 'node:fs';
 const ARTIST = '2orq9ChRxP41i7nkFpSxUS';
 const BASE = {at: '2026-11-28T12:00:00Z', streams: 41645712, followers: 32249, shazams: 184215};
 const [prevPath, outPath] = process.argv.slice(2);
-const prev = prevPath && fs.existsSync(prevPath) ? JSON.parse(fs.readFileSync(prevPath, 'utf8')) : null;
+let prev = null;
+try { const t = prevPath && fs.existsSync(prevPath) ? fs.readFileSync(prevPath, 'utf8').trim() : ''; if (t) prev = JSON.parse(t); } catch { prev = null; }
 
 const res = await fetch(`https://open.spotify.com/artist/${ARTIST}`, {headers: {'user-agent': 'Mozilla/5.0', 'accept-language': 'en'}});
 if (!res.ok) throw new Error('Spotify ' + res.status);
