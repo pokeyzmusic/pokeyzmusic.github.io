@@ -753,3 +753,13 @@ html{scroll-padding-top:76px}
 
 /* Computer: the home screen fills the window, so the site opens on it alone (ASCENT starts below the fold) */
 @media (min-width:761px){.hero{min-height:100vh;min-height:100svh}}
+
+/* Dates: the ASCENT release party first, highlighted */
+.show.feat{position:relative;padding:clamp(16px,2.4vw,24px);margin-bottom:10px;border:1px solid #ff6d1c;border-radius:16px;background:linear-gradient(110deg,rgba(236,58,24,.22),rgba(255,109,28,.06) 60%,transparent);box-shadow:0 0 0 1px rgba(255,109,28,.15),0 18px 50px -20px rgba(236,58,24,.55)}
+.show.feat+.show{border-top:1px solid var(--line)}
+.show.feat .flyer{width:84px;height:84px;border-radius:10px}
+.show.feat time b{color:#ff6d1c}
+.show.feat .show-t b{font-size:clamp(1.2rem,2.6vw,1.8rem)}
+.feat-tag{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:#ec3a18;color:#fff;font:700 .66rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:560px){.show.feat{grid-template-columns:auto minmax(0,1fr)}.show.feat .flyer{display:none}}
+@media (max-width:560px){.show .flyer.ph{display:none}.feat-tag{font-size:.6rem}}
