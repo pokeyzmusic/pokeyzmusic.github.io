@@ -1,0 +1,38 @@
+# Chiffres en direct du site (streams, auditeurs mensuels, abonnés) : relevés sur la page Spotify
+# publique de Pokeyz toutes les 30 minutes, écrits dans stats.json sur la branche « data ».
+# Le site les lit là (raw.githubusercontent.com) : il n'est jamais republié pour ça.
+name: Chiffres en direct
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Relever les chiffres
+        run: |
+          git fetch --depth=1 origin data && git show origin/data:stats.json > prev.json || echo '' > prev.json
+          node scripts/stats.mjs prev.json stats.json
+      - name: Publier stats.json (branche data)
+        run: |
+          mkdir out && cp stats.json out/ && cd out
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add stats.json && git commit -qm "Chiffres du $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
