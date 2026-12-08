@@ -144,6 +144,10 @@ async function load(quiet){marks();const {data,error}=await sb.rpc('admin_site_s
  box.hidden=true;draw(data);if(!quiet)toast('À jour');}
 
 const pct=(n,max)=>max?Math.max(2,Math.round(n/max*100)):0;
+// Buttons whose text changed on the site: their earlier clicks are counted under today's name
+const RENAMED={'ASCENT RELEASE PARTY':'BILLETTERIE ASCENT RELEASE PARTY'};
+const rename=t=>RENAMED[t]||t;
+const mergeClicks=rows=>{const m=new Map();for(const r of rows){const t=rename(r.target),k=[t,r.href,r.section].join('\u0001'),x=m.get(k);if(x){x.n+=r.n;x.visits=(x.visits||0)+(r.visits||0);}else m.set(k,{...r,target:t});}return [...m.values()].sort((a,b)=>b.n-a.n);};
 const meterRows=(rows,label,sub,val,head)=>{if(!rows.length)return '<p class="empty">Rien pour l’instant.</p>';const max=Math.max(...rows.map(val));
  return '<table><thead><tr><th>'+head[0]+'</th><th class="n">'+head[1]+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><span class="lbl">'+label(r)+'</span>'+(sub?'<span class="sub">'+sub(r)+'</span>':'')+'<div class="meter"><i style="width:'+pct(val(r),max)+'%"></i></div></td><td class="n">'+nf(val(r))+'</td></tr>').join('')+'</tbody></table>';};
 const SECTION={hero:'Accueil',ascent:'ASCENT',bio:'Bio',musique:'Musique',dates:'Dates',live:'Live',soutiens:'Soutiens',projets:'Projets',booking:'Booking',header:'Menu',nav:'Menu',footer:'Bas de page'};
@@ -173,7 +177,7 @@ function draw(d){const t=d.totals||{};
  const max=Math.max(1,...pts.map(p=>Math.max(p.v,p.c))),every=Math.ceil(pts.length/16);
  $('chart').innerHTML=pts.map(p=>'<div class="col" title="'+esc(p.x)+' : '+p.v+' visites, '+p.c+' clics">'+(p.v&&pts.length<=40?'<span>'+p.v+'</span>':'')+'<i style="height:'+(p.v/max*100)+'%"></i>'+(p.c?'<u style="height:'+(p.c/max*100)+'%"><s style="height:100%"></s></u>':'')+'</div>').join('');
  $('xl').innerHTML=pts.map((p,i)=>'<div>'+(i%every===0?esc(p.x):'')+'</div>').join('');
- $('clicks').innerHTML=meterRows(d.clicks||[],r=>esc(r.target||'(sans texte)'),r=>esc([SECTION[r.section]||r.section,r.href].filter(Boolean).join(' · ')),r=>r.n,['Lien / bouton','Clics']);
+ $('clicks').innerHTML=meterRows(mergeClicks(d.clicks||[]),r=>esc(r.target||'(sans texte)'),r=>esc([SECTION[r.section]||r.section,r.href].filter(Boolean).join(' · ')),r=>r.n,['Lien / bouton','Clics']);
  $('refs').innerHTML=meterRows(d.refs||[],r=>esc(r.ref),null,r=>r.visits,['Site d’origine','Visites']);
  $('srcs').innerHTML=(d.srcs||[]).length?'<div style="margin-top:14px"></div>'+meterRows(d.srcs,r=>esc(r.src),null,r=>r.visits,['Lien suivi (?src=…)','Visites']):'';
  $('pages').innerHTML=meterRows(d.pages||[],r=>esc(PAGE(r.path)),r=>esc(r.path),r=>r.n,['Page','Vues']);
@@ -182,7 +186,7 @@ function draw(d){const t=d.totals||{};
  const a=d.all_time||{};
  $('alltime').innerHTML='<table><tbody><tr><td>Visiteurs</td><td class="n">'+nf(a.visitors)+'</td></tr><tr><td>Pages vues</td><td class="n">'+nf(a.views)+'</td></tr><tr><td>Premier relevé</td><td class="n">'+(a.first?new Date(a.first).toLocaleDateString('fr-FR'):'—')+'</td></tr></tbody></table>';
  const rec=d.recent||[];
- $('recent').innerHTML=rec.length?'<table><tbody>'+rec.map(r=>'<tr><td class="n" style="text-align:left;width:1%;color:var(--mut)">'+esc(ago(r.at))+'</td><td>'+(r.kind==='click'?'<span class="tag c">clic</span><span class="lbl" style="display:inline">'+esc(r.target||'')+'</span><span class="sub">'+esc(r.href||'')+'</span>':'<span class="tag">visite</span><span class="lbl" style="display:inline">'+esc(PAGE(r.path))+'</span><span class="sub">'+esc(r.ref?'depuis '+r.ref:'accès direct')+'</span>')+'</td><td class="n" style="color:var(--mut)">'+esc(DEV[r.device]||'')+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">Aucune activité pour l’instant.</p>';
+ $('recent').innerHTML=rec.length?'<table><tbody>'+rec.map(r=>'<tr><td class="n" style="text-align:left;width:1%;color:var(--mut)">'+esc(ago(r.at))+'</td><td>'+(r.kind==='click'?'<span class="tag c">clic</span><span class="lbl" style="display:inline">'+esc(rename(r.target||''))+'</span><span class="sub">'+esc(r.href||'')+'</span>':'<span class="tag">visite</span><span class="lbl" style="display:inline">'+esc(PAGE(r.path))+'</span><span class="sub">'+esc(r.ref?'depuis '+r.ref:'accès direct')+'</span>')+'</td><td class="n" style="color:var(--mut)">'+esc(DEV[r.device]||'')+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">Aucune activité pour l’instant.</p>';
 }
 show();
 </script>
